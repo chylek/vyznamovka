@@ -37,8 +37,11 @@ a raw cosine score.
   indices, then `uint8` fastText cosine for every word (ranks 1001+ are sorted in
   the browser). Day 1 = 2026-11-14, 365 days generated.
 
-Transformer embedding models (bge-m3, EmbeddingGemma, Qwen3-Embedding-0.6B) were tried for single words
-and rank by spelling, not meaning (`pes` → pe, pec, ps), so they aren't used.
+Transformer embedding models were benchmarked on single words (`build/embeval.py`: an LLM judges
+each model's top 10 for 40 secrets). bge-m3 is about as good as fastText on meaning (and better on
+same-root words); EmbeddingGemma and Qwen3-Embedding-0.6B without its instruction prompt mostly
+match spelling. All of them fail on short words (`pes` → pec, ples). fastText stays: it's already
+built, its vectors are small enough for the browser, and the LLM re-rank covers the top end.
 
 ## Build
 
