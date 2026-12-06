@@ -58,6 +58,7 @@ curl -sL https://dl.fbaipublicfiles.com/fasttext/vectors-crawl/cc.cs.300.bin.gz 
 for f in cs_CZ.dic cs_CZ.aff; do curl -sL https://raw.githubusercontent.com/LibreOffice/dictionaries/master/cs_CZ/$f -o data/$f; done
 .venv-ft/bin/python build/subword.py     # see its docstring for the Python 3.11 venv
 .venv/bin/python build/longtail.py       # docs/w/*.json + data/pca.npz incl. POS centroids (before days.py)
+.venv/bin/python build/fold.py           # accent-free spellings -> accented words in docs/w (sef -> šéf)
 .venv/bin/python build/days.py
 cp data/words.txt docs/
 ```
