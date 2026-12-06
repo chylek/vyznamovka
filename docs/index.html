@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f3fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15131c" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/png" href="icon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" href="icon.png" sizes="180x180">
 <link rel="apple-touch-icon" href="icon.png">
 <title>Významovka</title>
 <style>
@@ -66,6 +67,7 @@
   .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; }
   .meta { margin-left: auto; display: flex; align-items: baseline; gap: .5rem; white-space: nowrap; }
   .w { font-size: 1.08rem; font-weight: 600; overflow-wrap: anywhere; }
+  .from { color: var(--mute); font-size: .85rem; overflow-wrap: anywhere; }  /* what was typed, if it became another word */
   .tag { font-size: .75rem; color: var(--mute); }
   .rank { font-weight: 700; font-variant-numeric: tabular-nums; }
   .bar { height: 6px; border-radius: 3px; background: var(--track); margin-top: .45rem; overflow: hidden; }
@@ -217,10 +219,11 @@ const fmt = n => n.toLocaleString("cs-CZ");
 function li(g, isNew) {
   const r = g.r, e = document.createElement("li");
   e.className = (g.w === st.last ? "last" : "") + (isNew ? " new" : "");
-  e.innerHTML = `<div class="row"><span class="w"></span><span class="meta"><span class="tag">${label(r)}${g.h ? " · 💡" : ""}</span>
+  e.innerHTML = `<div class="row"><span><span class="from"></span><span class="w"></span></span><span class="meta"><span class="tag">${label(r)}${g.h ? " · 💡" : ""}</span>
     <span class="rank">${r === 0 ? "" : "#" + fmt(r)}</span></span></div>
     <div class="bar"><i style="width:${Math.max(3, 100 * heat(r))}%;background:hsl(${hue(r)} ${r > 1000 ? 55 : 80}% ${r > 1000 ? 62 : 56}%)"></i></div>`;
   e.querySelector(".w").textContent = g.w;
+  if (g.t) e.querySelector(".from").textContent = g.t + " → ";
   return e;
 }
 
@@ -265,7 +268,7 @@ $("f").onsubmit = async e => {
   const [w, r] = res;
   msg(w !== raw ? `${raw} → ${w}` : "");
   $("g").value = "";
-  add(w, r);
+  add(w, r, w !== raw ? { t: raw } : {});
 };
 
 $("hint").onclick = () => {
