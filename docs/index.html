@@ -69,6 +69,10 @@
   .w { font-size: 1.08rem; font-weight: 600; overflow-wrap: anywhere; }
   .from { color: var(--mute); font-size: .85rem; overflow-wrap: anywhere; }  /* what was typed, if it became another word */
   .tag { font-size: .75rem; color: var(--mute); }
+  .no { display: inline-grid; place-items: center; min-width: 1.45rem; height: 1.45rem; padding: 0 .3rem; border-radius: .75rem;
+        border: 1px solid var(--line); color: var(--mute); font-size: .72rem; font-variant-numeric: tabular-nums; }  /* n-th guess */
+  li.last .no { border-color: var(--acc); color: var(--acc); }
+  h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; }
   .rank { font-weight: 700; font-variant-numeric: tabular-nums; }
   .bar { height: 6px; border-radius: 3px; background: var(--track); margin-top: .45rem; overflow: hidden; }
   .bar i { display: block; height: 100%; border-radius: 3px; }
@@ -125,7 +129,7 @@
 
   <div id="win" hidden></div>
   <div id="lastBox" hidden><h2>Poslední tip</h2><ol id="last"></ol></div>
-  <h2 id="listHead" hidden>Tvoje tipy podle pořadí</h2>
+  <h2 id="listHead" hidden>Tvoje tipy podle blízkosti <small>· v kroužku kolikátý tip</small></h2>
   <ol id="list"></ol>
   <div class="empty" id="empty">Zkus libovolné slovo – dozvíš se, jak blízko je významově tajence.</div>
 </main>
@@ -219,10 +223,13 @@ const fmt = n => n.toLocaleString("cs-CZ");
 function li(g, isNew) {
   const r = g.r, e = document.createElement("li");
   e.className = (g.w === st.last ? "last" : "") + (isNew ? " new" : "");
-  e.innerHTML = `<div class="row"><span><span class="from"></span><span class="w"></span></span><span class="meta"><span class="tag">${label(r)}${g.h ? " · 💡" : ""}</span>
+  e.innerHTML = `<div class="row"><span class="no"></span><span><span class="from"></span><span class="w"></span></span><span class="meta"><span class="tag">${label(r)}${g.h ? " · 💡" : ""}</span>
     <span class="rank">${r === 0 ? "" : "#" + fmt(r)}</span></span></div>
     <div class="bar"><i style="width:${Math.max(3, 100 * heat(r))}%;background:hsl(${hue(r)} ${r > 1000 ? 55 : 80}% ${r > 1000 ? 62 : 56}%)"></i></div>`;
   e.querySelector(".w").textContent = g.w;
+  const no = st.g.indexOf(g) + 1;
+  e.querySelector(".no").textContent = no;
+  e.querySelector(".no").title = no + ". tip";
   if (g.t) e.querySelector(".from").textContent = g.t + " → ";
   return e;
 }
